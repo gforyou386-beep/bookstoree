@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>book.store | کتێبخانەی مێژوویی</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+        body { background-color: #1e130c; color: #f4e8c1; min-height: 100vh; padding-bottom: 50px; }
+
+        .hero-section {
+            background: #1a0f08;
+            border-bottom: 3px solid #c5a059;
+            text-align: center;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        .admin-top-btn {
+            position: absolute;
+            top: 15px; left: 15px;
+            background: #c5a059; color: #1a0f08;
+            border: none; padding: 8px 18px;
+            border-radius: 50px; font-weight: bold;
+            font-size: 14px; cursor: pointer;
+            z-index: 999;
+        }
+
+        .logo-box {
+            width: 100px; height: 100px;
+            border: 3px solid #c5a059; border-radius: 50%;
+            margin: 10px auto 15px;
+            background: #2b1e16;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px; overflow: hidden;
+        }
+
+        .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+        .store-title { font-size: 36px; color: #c5a059; margin-bottom: 15px; }
+
+        .social-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+        .social-btn {
+            padding: 8px 20px; border-radius: 50px;
+            text-decoration: none; font-size: 14px; font-weight: bold;
+            color: #fff; display: inline-block; cursor: pointer;
+        }
+        .btn-instagram { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); }
+        .btn-tiktok { background: #000; border: 1px solid #25F4EE; }
+        .btn-whatsapp { background: #25D366; }
+
+        .controls-container {
+            max-width: 1100px; margin: 20px auto; padding: 0 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px;
+        }
+
+        .nav-categories { display: flex; gap: 8px; flex-wrap: wrap; }
+        .cat-btn {
+            background: #2b1e16; color: #c5a059;
+            border: 1px solid #c5a059; padding: 6px 16px;
+            border-radius: 50px; font-weight: bold; cursor: pointer;
+        }
+        .cat-btn.active { background: #c5a059; color: #1a0f08; }
+
+        .sort-select {
+            background: #2b1e16; color: #c5a059;
+            border: 1px solid #c5a059; padding: 6px 16px;
+            border-radius: 50px; font-weight: bold; outline: none; cursor: pointer;
+        }
+
+        .main-container { max-width: 1100px; margin: 0 auto; padding: 0 15px; }
+        .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+
+        .book-card {
+            background: #f4e8c1; color: #2c1a0e;
+            border-radius: 15px; padding: 12px;
+            display: flex; flex-direction: column; justify-content: space-between;
+            position: relative;
+        }
+        .book-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+        .book-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; }
+
+        .order-btn {
+            background: #25D366; color: #fff; padding: 8px;
+            width: 100%; text-align: center; text-decoration: none;
+            display: block; border-radius: 50px; font-weight: bold;
+        }
+
+        .delete-btn {
+            position: absolute; top: 5px; left: 5px;
+            background: #e74c3c; color: #fff; border: none;
+            padding: 4px 10px; border-radius: 50px; font-size: 12px; cursor: pointer;
+        }
+
+        .modal-box {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 10000;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+        background: #2b1e16; border: 2px solid #c5a059;
+            padding: 20px; border-radius: 20px; width: 90%; max-width: 380px; text-align: center;
+        }
+        .modal-content input, .modal-content select {
+            width: 100%; padding: 10px; margin: 8px 0;
+            border-radius: 50px; border: 1px solid #c5a059;
+            background: #1a0f08; color: #fff; text-align: center; outline: none;
+        }
+        .modal-btn {
+            background: #c5a059; color: #1a0f08; border: none;
+            padding: 10px; width: 100%; border-radius: 50px;
+            font-weight: bold; margin-top: 5px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-section">
+        <button type="button" class="admin-top-btn" onclick="openLogin()">⚙️ بەڕێوەبەر</button>
+        <div class="logo-box" id="logoContainer">📚</div>
+        <h1 class="store-title">book.store</h1>
+        <div class="social-links">
+            <a href="https://www.instagram.com/i.c0dex" target="_blank" class="social-btn btn-instagram">📸 Instagram</a>
+            <a href="https://www.tiktok.com/@i.c0dex" target="_blank" class="social-btn btn-tiktok">🎵 TikTok</a>
+            <a id="whatsappLink" href="#" target="_blank" class="social-btn btn-whatsapp">
+                💬 <span id="phoneDisplay">0750 111 11 11</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="controls-container">
+        <div class="nav-categories">
+            <button type="button" class="cat-btn active" onclick="setCategory('all', this)">هەموو</button>
+            <button type="button" class="cat-btn" onclick="setCategory('roman', this)">ڕۆمان</button>
+            <button type="button" class="cat-btn" onclick="setCategory('history', this)">مێژوو</button>
+            <button type="button" class="cat-btn" onclick="setCategory('literature', this)">ئەدەب</button>
+            <button type="button" class="cat-btn" onclick="setCategory('english', this)">ئینگلیزی</button>
+            <button type="button" class="cat-btn" onclick="setCategory('quotes', this)">وتە</button>
+            <button type="button" class="cat-btn" onclick="setCategory('stories', this)">چیرۆک</button>
+        </div>
+
+        <div>
+            <select id="sortSelect" class="sort-select" onchange="renderBooks()">
+                <option value="newest">نوێترین 📜</option>
+                <option value="oldest">کۆنترین ⏳</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="books-grid" id="booksGrid"></div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal-box" id="loginModal">
+        <div class="modal-content">
+            <h3 style="color:#c5a059; margin-bottom:10px;">چوونەژوورەوە</h3>
+            <input type="text" id="uName" placeholder="Username">
+            <input type="password" id="uPass" placeholder="Password">
+            <button type="button" class="modal-btn" onclick="submitLogin()">داخڵبوون</button>
+            <button type="button" class="modal-btn" style="background:#e74c3c; color:#fff;" onclick="closeModal('loginModal')">داخستن</button>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div class="modal-box" id="adminModal">
+        <div class="modal-content" style="max-height:90vh; overflow-y:auto;">
+            <h3 style="color:#c5a059; margin-bottom:10px;">پانێڵی بەڕێوەبەر</h3>
+            
+            <input type="text" id="phoneInput" placeholder="ژمارەی مۆبایل">
+            <button type="button" class="modal-btn" onclick="savePhone()">تۆمارکردنی ژمارە</button>
+            
+            <hr style="border-color:#c5a059; margin:10px 0;">
+
+            <label style="font-size:12px;">گۆڕینی لۆگۆ:</label>
+            <input type="file" id="logoInput" accept="image/*">
+            <button type="button" class="modal-btn" onclick="saveLogo()">تۆمارکردنی لۆگۆ</button>
+
+            <hr style="border-color:#c5a059; margin:10px 0;">
+
+            <input type="text" id="bTitle" placeholder="ناوی کتێب">
+            <select id="bCategory">
+                <option value="roman">ڕۆمان</option>
+                <option value="history">مێژوو</option>
+                <option value="literature">ئەدەب</option>
+                <option value="english">ئینگلیزی</option>
+                <option value="quotes">وتە</option>
+                <option value="stories">چیرۆک</option>
+            </select>
+            <input type="file" id="bImg" accept="image/*">
+            <button type="button" class="modal-btn" onclick="saveBook()">زیادکردنی کتێب</button>
+
+            <button type="button" class="modal-btn" style="background:#e74c3c; color:#fff;" onclick="closeModal('adminModal')">داخستن</button>
+        </div>
+    </div>
+
+    <script>
+        var phone = localStorage.getItem('s_phone') || "0750 111 11 11";
+        var logo = localStorage.getItem('s_logo') || "";
+        var books = [];
+        try {
+            books = JSON.parse(localStorage.getItem('s_books')) || [];
+        } catch(e) {
+            books = [];
+        }
+        var isAdmin = false;
+        var currentCat = 'all';
+
+        function openLogin() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        function submitLogin() {
+            var u = document.getElementById('uName').value.trim();
+            var p = document.getElementById('uPass').value.trim();
+            if(u === "book.store" && p === "book1212-") {
+                isAdmin = true;
+                closeModal('loginModal');
+                document.getElementById('adminModal').style.display = 'flex';
+                renderBooks();
+            } else {
+                alert("ناوی بەکارهێنەر یان پاسوۆرد هەڵەیە!");
+            }
+        }
+
+        function savePhone() {
+            var v = document.getElementById('phoneInput').value.trim();
+            if(v) {
+                phone = v;
+                localStorage.setItem('s_phone', phone);
+                document.getElementById('phoneDisplay').innerText = phone;
+                var cleanPhone = phone.replace(/[^0-9]/g, '');
+                document.getElementById('whatsappLink').href = "https://wa.me/964" + cleanPhone;
+                alert("ژمارە گۆڕدرا!");
+            }
+        }
+
+        function saveLogo() {
+            var f = document.getElementById('logoInput').files[0];
+            if(f) {
+                var r = new FileReader();
+                r.onload = function(e) {
+                    logo = e.target.result;
+                    localStorage.setItem('s_logo', logo);
+                    document.getElementById('logoContainer').innerHTML = '<img src="' + logo + '">';
+                    alert("لۆگۆ نوێکرایەوە!");
+                };
+                r.readAsDataURL(f);
+            }
+        }
+
+        function saveBook() {
+            var t = document.getElementById('bTitle').value.trim();
+            var c = document.getElementById('bCategory').value;
+            var f = document.getElementById('bImg').files[0];
+
+            if(t && f) {
+                var r = new FileReader();
+                r.onload = function(e) {
+                    books.push({ id: Date.now(), title: t, category: c, img: e.target.result });
+                    localStorage.setItem('s_books', JSON.stringify(books));
+                    renderBooks();
+                    alert("کتێبەکە زیادکرا!");
+                    document.getElementById('bTitle').value = '';
+                };
+                r.readAsDataURL(f);
+            } else {
+                alert("تکایە ناوی کتێب و وێنەکە بگرە!");
+            }
+        }
+
+        function setCategory(cat, btn) {
+            var btns = document.querySelectorAll('.cat-btn');
+            for(var i=0; i<btns.length; i++) {
+                btns[i].classList.remove('active');
+            }
+            btn.classList.add('active');
+            currentCat = cat;
+            renderBooks();
+        }
+
+        function renderBooks() {
+            var grid = document.getElementById('booksGrid');
+            grid.innerHTML = '';
+            var cleanPhone = phone.replace(/[^0-9]/g, '');
+            var sort = document.getElementById('sortSelect').value;
+
+            var list = books.slice();
+            if(sort === 'newest') {
+                list.sort(function(a,b) { return b.id - a.id; });
+            } else {
+                list.sort(function(a,b) { return a.id - b.id; });
+            }
+
+            for(var i=0; i<list.length; i++) {
+                var b = list[i];
+                if(currentCat === 'all' || b.category === currentCat) {
+                    var card = document.createElement('div');
+                    card.className = 'book-card';
+                    var del = isAdmin ? '<button type="button" class="delete-btn" onclick="delBook(' + b.id + ')">سڕینەوە</button>' : '';
+
+                    card.innerHTML = del + 
+                        '<img src="' + b.img + '">' +
+                        '<div>' +
+                            '<div class="book-title">' + b.title + '</div>' +
+                            '<a href="https://wa.me/964' + cleanPhone + '?text=' + encodeURIComponent("داوای ئەم کتێبە دەکەم: " + b.title) + '" target="_blank" class="order-btn">داواکردن 💬</a>' +
+                        '</div>';
+                    grid.appendChild(card);
+                }
+            }
+        }
+
+        function delBook(id) {
+            if(confirm("دڵنیایت لە سڕینەوە؟")) {
+                books = books.filter(function(b) { return b.id !== id; });
+                localStorage.setItem('s_books', JSON.stringify(books));
+                renderBooks();
+            }
+        }
+
+        // Setup Initial Data
+        document.getElementById('phoneDisplay').innerText = phone;
+        var cleanPhone = phone.replace(/[^0-9]/g, '');
+        document.getElementById('whatsappLink').href = "https://wa.me/964" + cleanPhone;
+        if(logo) {
+            document.getElementById('logoContainer').innerHTML = '<img src="' + logo + '">';
+        }
+        renderBooks();
+    </script>
+    <script type="module">
+  import { db } from "./firebase.js";
+  import { collection, getDocs, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  // 1. تاپیکەکانی هێنانی کتێب لە فایەربەیسەوە
+  async function renderBooks() {
+    try {
+      const querySnapshot = await getDocs(collection(db, "books"));
+      const booksContainer = document.getElementById("booksContainer"); // دڵنیا ببەرەوە ناوی IDکە ئەمەیە
+      if (!booksContainer) return;
+
+      booksContainer.innerHTML = "";
+      querySnapshot.forEach((doc) => {
+        const book = doc.data();
+        booksContainer.innerHTML += `
+          <div class="book-card">
+            <img src="${book.image}" alt="${book.title}" style="width:100%; max-width:200px;">
+            <h3>${book.title}</h3>
+            <p>${book.price} IQD</p>
+          </div>
+        `;
+      });
+    } catch (error) {
+      console.error("هەڵە لە ڕێندەرکردن: ", error);
+    }
+  }
+
+  // بانگهێشتکردنی تابعەکە
+  renderBooks();
+</script>
+</body> 
+</html>
